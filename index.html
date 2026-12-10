@@ -13,7 +13,7 @@
   .tabs button { padding:6px 12px; border:1px solid #bbb; border-radius:16px; background:#fff; font-size:13px; cursor:pointer; }
   .tabs button.on { background:#2b6cb0; color:#fff; border-color:#2b6cb0; }
   main { max-width:900px; margin:0 auto; padding:12px; }
-  .route { display:inline-block; margin:10px 0; padding:8px 12px; background:#e6f0fa; border-radius:8px; color:#1a4f86; font-size:14px; text-decoration:none; }
+  .route { display:block; text-align:center; margin:4px 0 12px; padding:12px; background:#2b6cb0; border-radius:8px; color:#fff; font-size:15px; font-weight:bold; text-decoration:none; }
   .stop { display:flex; align-items:center; gap:10px; padding:10px 8px; margin:6px 0; background:#fff; border:1px solid #e3e3e3; border-radius:8px; cursor:pointer; }
   .gbtn { display:inline-block; margin-top:6px; padding:6px 14px; background:#2b6cb0; color:#fff !important; border-radius:6px; font-size:13px; text-decoration:none; }
   .time { min-width:70px; font-weight:bold; font-size:13px; color:#2b6cb0; }
@@ -30,7 +30,7 @@
 </header>
 <div class="tabs" id="tabs"></div>
 <main>
-  <a id="route" class="route" target="_blank">이 날 전체 경로를 구글지도에서 보기 (대중교통)</a>
+  <a id="route" class="route" target="_blank">📍 이 날 장소 전체를 구글지도에서 한꺼번에 보기</a>
   <div id="stops"></div>
   <div class="warn" id="warn"></div>
 </main>
@@ -90,7 +90,7 @@ function show(i){
   const uniq = d.stops.filter((s,k)=> k===0 || q(s)!==q(d.stops[k-1]));
   const origin = q(uniq[0]), dest = q(uniq[uniq.length-1]);
   const wp = uniq.slice(1,-1).slice(0,8).map(q).join('|');
-  document.getElementById('route').href = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}` + (wp ? `&waypoints=${encodeURIComponent(wp)}` : '') + `&travelmode=transit`;
+  document.getElementById('route').href = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}` + (wp ? `&waypoints=${encodeURIComponent(wp)}` : '') + `&travelmode=driving`;
   document.getElementById('stops').innerHTML = d.stops.map((s,k)=>`
     <div class="stop" data-k="${k}">
       <div class="time">${s.t||''}</div>
