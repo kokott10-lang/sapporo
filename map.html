@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>삿포로 4박5일 지도</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  body { margin:0; font-family: -apple-system, "Malgun Gothic", sans-serif; }
+  #bar { padding:10px 12px; background:#f4f6f8; border-bottom:1px solid #ddd; }
+  #bar h1 { font-size:16px; margin:0 0 6px; }
+  .tabs button { margin:2px 4px 2px 0; padding:5px 10px; border:1px solid #bbb; border-radius:14px; background:#fff; font-size:13px; cursor:pointer; }
+  .tabs button.on { background:#2b6cb0; color:#fff; border-color:#2b6cb0; }
+  #map { height: 55vh; }
+  #list { padding:8px 12px 24px; }
+  .item { padding:8px 0; border-bottom:1px solid #eee; font-size:14px; }
+  .item b { display:block; }
+  .item small { color:#555; }
+  a { color:#2b6cb0; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <h1>삿포로 4박5일 (12/31~1/4) 장소 지도</h1>
+  <div class="tabs" id="tabs"></div>
+</div>
+<div id="map"></div>
+<div id="list"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const places = [
+  {g:"삿포로 시내", n:"머큐어 삿포로 (숙소)", lat:43.0559486, lng:141.3558151, id:"ChIJrzLdBYQpC18RH8wFRyVwbqE", note:"4박 모두 이용"},
+  {g:"삿포로 시내", n:"삿포로 TV타워", lat:43.0611047, lng:141.3564246, id:"ChIJjWSHX50pC18RMSAiw3gaBOI", note:"12/31 방문 (1/1 휴무)"},
+  {g:"삿포로 시내", n:"삿포로 징기스칸 ori成", lat:43.0581447, lng:141.3540809, id:"ChIJd_cI_BwpC18RCWUaH3_N7Ng", note:"1/1 18:30 예약, 3명"},
+  {g:"삿포로 시내", n:"다이마루 삿포로", lat:43.0675864, lng:141.3493125, id:"ChIJMZf131MpC18RQsBQf7NM92s", note:"1/3 오타루 후 방문"},
+  {g:"삿포로 시내", n:"돈키호테 스스키노점", lat:43.0548352, lng:141.3539017, id:"ChIJrU1BPBIpC18RguNuIwIiLhk", note:"1/3 쇼핑"},
+  {g:"삿포로 시내", n:"공항버스 출발지 (스스키노 버스정류장)", lat:43.0559, lng:141.3539, id:"ChIJ-_9qaoQpC18RuMJEKiTIKt0", note:"1/4 9:00 신치토세 공항행, 합계 3,750엔"},
+  {g:"1/4 귀국", n:"신치토세 공항 (12:30 부산행 출발)", lat:42.7791317, lng:141.6866364, id:"ChIJ3RpcnUUgdV8R9oH25Xxguho", note:"국제선 터미널, 1/4 12:30 출발 · 12/31 16:40 도착"},
+  {g:"1/1 호헤이쿄", n:"호헤이쿄 온천", lat:42.9497289, lng:141.1563956, id:"ChIJ71yZMAvSCl8RY1u0MpwXJXA", note:"갓파라이너 9:10 출발 / 15:15 복귀"},
+  {g:"1/2 비에이", n:"집결: 조각상 「희망」(오도리역 31번 출구)", lat:43.0614948, lng:141.3553377, id:"ChIJX8puMMQpC18RTxOvtS2KCy8", note:"7:00 집결, 버스 7:10 출발"},
+  {g:"1/2 비에이", n:"크리스마스 트리", lat:43.554386, lng:142.444217, id:"ChIJ79zmE9LJDF8RN5jCMl2OfOw", note:"10:05 약 30분"},
+  {g:"1/2 비에이", n:"탁신관", lat:43.52988, lng:142.4893646, id:"ChIJe71iiBzJDF8Rl4L2oDvYX8c", note:"10:50 약 35분"},
+  {g:"1/2 비에이", n:"흰수염 폭포", lat:43.4745585, lng:142.6393176, id:"ChIJX3VG4K7MDF8RJmYvjz6VBgU", note:"11:50 약 30분"},
+  {g:"1/2 비에이", n:"비에이역", lat:43.5911116, lng:142.4617046, id:"ChIJr1N4aNzFDF8R5szkjko4cB8", note:"12:45 점심 자유시간"},
+  {g:"1/2 비에이", n:"켄과 메리의 나무", lat:43.6091832, lng:142.4641959, id:"ChIJSyHU2TTEDF8R2T5vc9zm5o4", note:"14:15 약 15분"},
+  {g:"1/2 비에이", n:"사계채의 언덕", lat:43.5291728, lng:142.4650824, id:"ChIJDeIPuVXIDF8RPhiBRw83_ag", note:"15:00 약 50분"},
+  {g:"1/3 오타루", n:"오타루 운하", lat:43.199041, lng:141.0021176, id:"ChIJ0UxVV2ThCl8RIZdpda0H7gQ", note:"운하 산책"},
+  {g:"1/3 오타루", n:"오타루 오르골당 본관", lat:43.1905754, lng:141.0078377, id:"ChIJB2IMXFrgCl8Rx-WS9YJOmbQ", note:"9:00~18:00 (1/3 시간 확인)"},
+  {g:"1/3 오타루", n:"기타이치 글라스 3호관", lat:43.1922675, lng:141.007334, id:"ChIJ___DnVrgCl8RruTc290c3p8", note:"사카이마치 거리"}
+];
+const groups = ["전체", ...new Set(places.map(p => p.g))];
+const map = L.map('map');
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+let layer = L.layerGroup().addTo(map);
+function gmaps(p){ return `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}` + (p.id ? `&query_place_id=${p.id}` : ''); }
+function show(g){
+  layer.clearLayers();
+  const list = places.filter(p => g==="전체" || p.g===g);
+  const pts = [];
+  document.getElementById('list').innerHTML = list.map((p,i)=>`<div class="item"><b>${p.n}</b><small>${p.g} · ${p.note}</small><br><a href="${gmaps(p)}" target="_blank">구글지도에서 열기</a></div>`).join('');
+  list.forEach((p,i)=>{
+    L.marker([p.lat,p.lng]).addTo(layer).bindPopup(`<b>${p.n}</b><br>${p.note}<br><a href="${gmaps(p)}" target="_blank">구글지도에서 열기</a>`);
+    pts.push([p.lat,p.lng]);
+  });
+  map.fitBounds(pts, {padding:[30,30], maxZoom:15});
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.g===g));
+}
+const tabs = document.getElementById('tabs');
+groups.forEach(g=>{
+  const b = document.createElement('button'); b.textContent=g; b.dataset.g=g; b.onclick=()=>show(g); tabs.appendChild(b);
+});
+show("전체");
+</script>
+</body>
+</html>
