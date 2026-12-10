@@ -13,11 +13,9 @@
   .tabs button { padding:6px 12px; border:1px solid #bbb; border-radius:16px; background:#fff; font-size:13px; cursor:pointer; }
   .tabs button.on { background:#2b6cb0; color:#fff; border-color:#2b6cb0; }
   main { max-width:900px; margin:0 auto; padding:12px; }
-  #sel { padding:12px; background:#fff; border:1px solid #cfd8e3; border-radius:8px; font-size:14px; }
-  #sel a.btn { display:inline-block; margin-top:8px; padding:8px 14px; background:#2b6cb0; color:#fff; border-radius:8px; text-decoration:none; font-size:14px; }
   .route { display:inline-block; margin:10px 0; padding:8px 12px; background:#e6f0fa; border-radius:8px; color:#1a4f86; font-size:14px; text-decoration:none; }
-  .stop { display:flex; gap:10px; padding:10px 8px; margin:6px 0; background:#fff; border:1px solid #e3e3e3; border-radius:8px; cursor:pointer; }
-  .stop:hover { border-color:#2b6cb0; }
+  .stop { display:flex; align-items:center; gap:10px; padding:10px 8px; margin:6px 0; background:#fff; border:1px solid #e3e3e3; border-radius:8px; cursor:pointer; }
+  .gbtn { display:inline-block; margin-top:6px; padding:6px 14px; background:#2b6cb0; color:#fff !important; border-radius:6px; font-size:13px; text-decoration:none; }
   .time { min-width:70px; font-weight:bold; font-size:13px; color:#2b6cb0; }
   .name { font-weight:bold; font-size:15px; }
   .note { font-size:13px; color:#555; margin-top:2px; }
@@ -32,7 +30,6 @@
 </header>
 <div class="tabs" id="tabs"></div>
 <main>
-  <div id="sel"></div>
   <a id="route" class="route" target="_blank">이 날 전체 경로를 구글지도에서 보기 (대중교통)</a>
   <div id="stops"></div>
   <div class="warn" id="warn"></div>
@@ -87,7 +84,6 @@ const days = [
 const tabs = document.getElementById('tabs');
 function q(s){ return `${s.lat},${s.lng}`; }
 function gm(s){ return `https://www.google.com/maps/search/?api=1&query=${q(s)}` + (s.id ? `&query_place_id=${s.id}` : ''); }
-function setFrame(s){ document.getElementById('sel').innerHTML = `<b>선택한 장소: ${s.n}</b><br><span style="color:#555">${s.note||''}</span><br><a class="btn" href="${gm(s)}" target="_blank">구글지도에서 열기</a>`; }
 function show(i){
   const d = days[i];
   document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on', i===j));
@@ -99,11 +95,9 @@ function show(i){
     <div class="stop" data-k="${k}">
       <div class="time">${s.t||''}</div>
       <div><div class="name">${s.n}</div><div class="note">${s.note||''}</div>
-      <div class="links"><a href="${gm(s)}" target="_blank" onclick="event.stopPropagation()">구글지도에서 열기</a></div></div>
+      <a class="gbtn" href="${gm(s)}" target="_blank">구글지도</a></div>
     </div>`).join('');
-  document.querySelectorAll('.stop').forEach(el=>el.onclick=()=>setFrame(d.stops[+el.dataset.k]));
   document.getElementById('warn').textContent = d.warn;
-  setFrame(d.stops.find(s=>s.id) || d.stops[0]);
 }
 days.forEach((d,i)=>{ const b=document.createElement('button'); b.textContent=d.label; b.onclick=()=>show(i); tabs.appendChild(b); });
 show(0);

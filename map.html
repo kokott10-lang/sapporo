@@ -17,6 +17,7 @@
   .item b { display:block; }
   .item small { color:#555; }
   a { color:#2b6cb0; }
+  .gbtn { display:inline-block; margin-top:6px; padding:6px 14px; background:#2b6cb0; color:#fff !important; border-radius:6px; font-size:13px; text-decoration:none; }
 </style>
 </head>
 <body>
@@ -58,9 +59,9 @@ function show(g){
   layer.clearLayers();
   const list = places.filter(p => g==="전체" || p.g===g);
   const pts = [];
-  document.getElementById('list').innerHTML = list.map((p,i)=>`<div class="item"><b>${p.n}</b><small>${p.g} · ${p.note}</small><br><a href="${gmaps(p)}" target="_blank">구글지도에서 열기</a></div>`).join('');
+  document.getElementById('list').innerHTML = list.map((p,i)=>`<div class="item"><b>${p.n}</b><small>${p.g} · ${p.note}</small><br><a class="gbtn" href="${gmaps(p)}" target="_blank">구글지도</a></div>`).join('');
   list.forEach((p,i)=>{
-    L.marker([p.lat,p.lng]).addTo(layer).bindPopup(`<b>${p.n}</b><br>${p.note}<br><a href="${gmaps(p)}" target="_blank">구글지도에서 열기</a>`);
+    L.marker([p.lat,p.lng]).addTo(layer).bindPopup(`<b>${p.n}</b><br>${p.note}<br><a class="gbtn" href="${gmaps(p)}" target="_blank">구글지도</a>`);
     pts.push([p.lat,p.lng]);
   });
   map.fitBounds(pts, {padding:[30,30], maxZoom:15});
