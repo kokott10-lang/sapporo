@@ -74,7 +74,7 @@ const days = [
    {t:"", n:"오타루 오르골당 본관", lat:43.1905754, lng:141.0078377, id:"ChIJB2IMXFrgCl8Rx-WS9YJOmbQ", note:"9:00~18:00 (구글지도 기준)"},
    {t:"14:45", n:"미나미오타루역 → 삿포로역 (JR)", lat:43.1867017, lng:141.0077824, id:"ChIJo6imrF7gCl8RyOyd-6ld55M", note:"오르골당에서 도보 약 15분 · 열차 시각과 종류(쾌속 정차 여부) 확인"},
    {t:"16:00~", n:"다이마루 삿포로 (구경)", lat:43.0675864, lng:141.3493125, id:"ChIJMZf131MpC18RQsBQf7NM92s", note:"영업시간- 9:30~20:00 (공식 안내 기준)<br>*다이마루 대신 삿포로 미쓰코시 방문 가능<br>(10층 유니클로·GU 10:00~20:00 방문)"},
-   {t:"저녁", n:"다이마루 8층 식당가 (저녁 식사)", lat:43.0675864, lng:141.3493125, id:"ChIJMZf131MpC18RQsBQf7NM92s", note:"8층 식당 11:00~20:00 · 지하 식품관도 있어요 · 마지막 주문 시간 확인"},
+   {t:"저녁", n:"백화점 식당가 (저녁식사)", noRoute:true, note:"저녁식사는 미정"},
    {t:"식사 후", n:"돈키호테 스스키노점 (쇼핑)", lat:43.0548352, lng:141.3539017, id:"ChIJrU1BPBIpC18RguNuIwIiLhk", note:"구글지도 기준 10:00~다음날 5:00"}
   ]},
  {label:"1/4(월)", warn:"스스키노 직행 공항버스 출발 시각을 전날 다시 확인하세요.",
@@ -100,7 +100,7 @@ function show(i){
     <div class="stop" data-k="${k}">
       <div class="time">${s.t||''}</div>
       <div><div class="name">${s.n}</div><div class="note">${s.note||''}</div>
-      <a class="gbtn" href="${gm(s)}" target="_blank">구글지도</a></div>
+      ${s.lat!=null ? `<a class="gbtn" href="${gm(s)}" target="_blank">구글지도</a>` : ''}</div>
     </div>`).join('');
   document.getElementById('warn').textContent = d.warn;
 }
